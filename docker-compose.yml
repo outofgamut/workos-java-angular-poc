@@ -1,0 +1,28 @@
+services:
+  api:
+    image: maven:3.9-eclipse-temurin-21-alpine
+    working_dir: /app
+    volumes:
+      - ./api:/app
+      - maven_cache:/root/.m2
+    ports:
+      - "8080:8080"
+    command: mvn spring-boot:run
+    env_file: .env
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: https://api.workos.com
+
+  web:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./web:/app
+      - node_modules:/app/node_modules
+    ports:
+      - "4200:4200"
+    command: sh -c "npm install && npx ng serve --host 0.0.0.0 --poll 500"
+    env_file: .env
+
+volumes:
+  maven_cache:
+  node_modules:
